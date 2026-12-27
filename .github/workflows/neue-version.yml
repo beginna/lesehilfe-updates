@@ -1,0 +1,74 @@
+# Lässt eine neue Version der Lesehilfe von Mozilla signieren und trägt sie in updates.json ein.
+# Startet nur, wenn jemand mit Schreibrecht den Ordner "erweiterung" auf main ändert oder den Ablauf von Hand startet.
+# Pull Requests von Fremden starten ihn nicht und bekommen keine Zugangsdaten.
+name: Neue Version verteilen
+
+on:
+  push:
+    branches: [main]
+    paths: ["erweiterung/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # signierte Datei und updates.json ablegen
+  pages: write # Seite danach neu bauen
+
+concurrency:
+  group: neue-version
+  cancel-in-progress: false
+
+jobs:
+  verteilen:
+    if: github.ref == 'refs/heads/main' && github.repository == 'beginna/lesehilfe-updates'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Ist die Version neu?
+        id: version
+        run: node werkzeuge/version-pruefen.mjs >> "$GITHUB_OUTPUT"
+
+      - name: Werkzeug von Mozilla laden
+        if: steps.version.outputs.neu == 'ja'
+        run: npm ci --prefix werkzeuge --ignore-scripts --no-audit --no-fund
+
+      # Nur dieser Schritt sieht die Zugangsdaten.
+      - name: Von Mozilla signieren lassen
+        if: steps.version.outputs.neu == 'ja'
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: bash werkzeuge/signieren.sh "$RUNNER_TEMP/signiert"
+
+      - name: In updates.json eintragen
+        if: steps.version.outputs.neu == 'ja'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node werkzeuge/update-bereitstellen.mjs "$RUNNER_TEMP"/signiert/*.xpi .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates.json "lesehilfe-$VERSION.xpi"
+          git commit -m "Version $VERSION verteilen"
+          git push
+
+      - name: Seite neu bauen und prüfen
+        if: steps.version.outputs.neu == 'ja'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          for i in $(seq 1 30); do
+            sleep 10
+            if curl -fsS "https://beginna.github.io/lesehilfe-updates/updates.json?$i" | grep -q "\"version\": \"$VERSION\"" &&
+               curl -fsSI "https://beginna.github.io/lesehilfe-updates/lesehilfe-$VERSION.xpi" > /dev/null; then
+              echo "Version $VERSION ist abrufbar."; exit 0
+            fi
+          done
+          echo "::error::Version $VERSION ist signiert und eingetragen, aber noch nicht abrufbar."; exit 1

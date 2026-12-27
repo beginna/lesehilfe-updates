@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Signiert und verteilt die Lesehilfe",
+  "dependencies": { "web-ext": "10.10.0" }
+}
