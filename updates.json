@@ -1,7 +1,18 @@
 {
   "addons": {
     "lesehilfe@leseapp.local": {
-      "updates": []
+      "updates": [
+        {
+          "version": "0.5.0",
+          "update_link": "https://beginna.github.io/lesehilfe-updates/lesehilfe-0.5.0.xpi",
+          "update_hash": "sha256:66acd6620dc868870885f24f0919a44c33c989c602baecbbc16d5545c52b9b5f",
+          "applications": {
+            "gecko": {
+              "strict_min_version": "140.0"
+            }
+          }
+        }
+      ]
     }
   }
 }
