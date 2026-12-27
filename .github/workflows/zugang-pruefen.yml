@@ -1,0 +1,23 @@
+# Prüft nur, ob die Zugangsdaten bei Mozilla funktionieren. Verteilt nichts.
+name: Zugang prüfen
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/zugang-pruefen.yml", "werkzeuge/zugang-pruefen.mjs"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    if: github.ref == 'refs/heads/main' && github.repository == 'beginna/lesehilfe-updates'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: node werkzeuge/zugang-pruefen.mjs
+        env:
+          AMO_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_SECRET: ${{ secrets.AMO_JWT_SECRET }}
