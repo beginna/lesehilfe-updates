@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesehilfe</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<!--BODY-->
+<main id="text" tabindex="-1"></main>
+
+<button type="button" id="exit-full" aria-label="Vollbild beenden" hidden>
+  <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+</button>
+
+<div id="notice" role="alert" hidden>
+  <p id="notice-text"></p>
+  <button type="button" id="notice-close">Verstanden</button>
+</div>
+
+<div id="bar" role="toolbar" aria-label="Lesehilfe">
+  <div id="speech-row" hidden>
+    <button type="button" id="prev">Satz zurück</button>
+    <button type="button" id="next">Satz weiter</button>
+    <button type="button" id="stop">Stopp</button>
+  </div>
+  <div id="main-row">
+    <button type="button" id="smaller" aria-label="Schrift kleiner">A−</button>
+    <button type="button" id="bigger" aria-label="Schrift größer">A+</button>
+    <button type="button" id="play">Vorlesen</button>
+    <button type="button" id="full">Vollbild</button>
+    <button type="button" id="menu">Mehr</button>
+  </div>
+</div>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <button type="button" id="settings-close">Zurück zum Text</button>
+  <h2 id="settings-title">Einstellungen</h2>
+
+  <section id="nav-section">
+    <button type="button" id="go-back">Vorherige Seite</button>
+    <button type="button" id="original">Normale Webseite zeigen</button>
+    <button type="button" id="scope"></button>
+  </section>
+
+  <section>
+    <h3>Farben</h3>
+    <div id="themes" class="choices">
+      <button type="button" data-farbe="yellow">Gelb auf Schwarz</button>
+      <button type="button" data-farbe="dark">Weiß auf Schwarz</button>
+      <button type="button" data-farbe="light">Schwarz auf Weiß</button>
+      <button type="button" data-farbe="cream">Schwarz auf Creme</button>
+    </div>
+  </section>
+
+  <section>
+    <h3>Darstellung</h3>
+    <button type="button" id="fullscreen" class="switch">Vollbild</button>
+    <button type="button" id="bold" class="switch">Fette Schrift</button>
+    <button type="button" id="images" class="switch">Bilder zeigen</button>
+  </section>
+
+  <section>
+    <h3>Vorlesen</h3>
+    <div class="choices">
+      <button type="button" id="slower">Langsamer</button>
+      <button type="button" id="faster">Schneller</button>
+    </div>
+    <p id="rate" aria-live="polite"></p>
+    <label for="voice">Stimme</label>
+    <select id="voice"></select>
+    <p id="voice-hint"></p>
+    <button type="button" id="voice-test">Stimme anhören</button>
+  </section>
+
+  <section id="everywhere-section">
+    <h3>Auf allen Seiten</h3>
+    <button type="button" id="everywhere" class="switch">Knopf „Groß lesen“ überall</button>
+    <p>Zeigt auf jeder Webseite einen großen Knopf. Angetippte Links öffnen sich dann gleich in Großschrift. Der Browser fragt dafür einmal nach einer Erlaubnis. Seitentexte werden nirgends gespeichert oder an uns gesendet.</p>
+  </section>
+</dialog>
+<!--/BODY-->
+<script src="reader.js"></script>
+</body>
+</html>

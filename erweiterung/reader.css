@@ -1,0 +1,114 @@
+@font-face { font-family: Atkinson; font-weight: 400; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Atkinson; font-weight: 700; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); }
+
+:root, [data-farbe=yellow] { --bg: #000; --fg: #ffeb3b; --link: #8fe3ff; --mark-bg: #ffeb3b; --mark-fg: #000; color-scheme: dark; }
+[data-farbe=dark] { --bg: #000; --fg: #fff; --link: #8fe3ff; --mark-bg: #fff; --mark-fg: #000; color-scheme: dark; }
+[data-farbe=light] { --bg: #fff; --fg: #000; --link: #0a3dbd; --mark-bg: #ffe14d; --mark-fg: #000; color-scheme: light; }
+[data-farbe=cream] { --bg: #fbf0d9; --fg: #1a1100; --link: #0a3dbd; --mark-bg: #ffcf33; --mark-fg: #000; color-scheme: light; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); color: var(--fg); font-family: Atkinson, Verdana, sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Chrome setzt auf Erweiterungsseiten sonst seine eigene Schrift */
+body { margin: 0; background: var(--bg); font-family: Atkinson, Verdana, sans-serif; font-size: 100%; }
+
+/* Text: immer volle Breite, bricht um, nie seitlich scrollen */
+#text {
+  font-size: var(--size, 48px); line-height: 1.4; outline: none;
+  padding: 24px max(16px, 3vw) calc(var(--bar-height, 120px) + 40vh);
+  overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto;
+}
+.bold #text { font-weight: 700; }
+#text * { max-width: 100%; }
+#text h1, #text h2, #text h3, #text h4, #text h5, #text h6 { line-height: 1.2; margin: 1em 0 .4em; font-size: 1.15em; }
+#text h1 { font-size: 1.3em; margin-top: 0; }
+#text p, #text blockquote, #text pre, #text dl, #text figure { margin: 0 0 .8em; }
+#text blockquote { padding-left: .5em; border-left: 6px solid var(--fg); }
+#text ul, #text ol { margin: 0 0 .8em; padding: 0; list-style-position: inside; }
+#text li { margin-bottom: .5em; }
+#text li > p { display: inline; }
+#text dd { margin: 0 0 .5em; }
+#text pre { white-space: pre-wrap; font: inherit; }
+#text a { color: var(--link); text-decoration-thickness: .07em; text-underline-offset: .12em; }
+/* Tabellen untereinander statt nebeneinander */
+#text table, #text tbody, #text thead, #text tr, #text td, #text th, #text caption { display: block; text-align: left; }
+#text tr { border-top: 4px solid var(--fg); padding: .3em 0; }
+#text img { display: block; height: auto; margin: .3em 0; }
+.no-images #text img, .no-images #text figcaption { display: none; }
+#text .speaking { box-shadow: -10px 0 0 var(--bg), -16px 0 0 var(--fg); }
+::highlight(satz) { background-color: var(--mark-bg); color: var(--mark-fg); }
+
+/* Bedienung */
+button, select {
+  font: 700 24px/1.15 Atkinson, Verdana, sans-serif; color: var(--fg); background: var(--bg);
+  border: 3px solid var(--fg); border-radius: 14px; min-height: 68px; padding: 8px 14px; cursor: pointer;
+  touch-action: manipulation;
+}
+button:focus-visible, select:focus-visible, #text a:focus-visible { outline: 6px solid var(--link); outline-offset: 3px; }
+button:active, button[aria-pressed=true], #play { background: var(--fg); color: var(--bg); }
+button:disabled { opacity: .45; }
+
+/* X zum Beenden des Vollbilds. Am Textanfang weicht der Text dem Knopf aus. */
+#exit-full {
+  position: fixed; z-index: 4; width: 76px; height: 76px; padding: 0; display: grid; place-items: center;
+  top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right));
+}
+.is-fullscreen #text::before { content: ""; float: right; width: 80px; height: 70px; }
+
+#bar {
+  position: fixed; inset: auto 0 0; background: var(--bg); border-top: 4px solid var(--fg);
+  padding: 10px max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-bottom));
+}
+#main-row, #speech-row { display: grid; gap: 10px; }
+#main-row { grid-template-columns: 1fr 1fr 2fr 1.3fr; }
+#speech-row { grid-template-columns: 1fr 1fr 1fr; margin-bottom: 10px; }
+/* Auf schmalen Bildschirmen steht Vollbild nur im Menü */
+#full { display: none; }
+@media (min-width: 600px) {
+  #full { display: block; }
+  #main-row { grid-template-columns: 1fr 1fr 2fr 1.6fr 1.2fr; }
+  .no-fullscreen #full { display: none; }
+  .no-fullscreen #main-row { grid-template-columns: 1fr 1fr 2fr 1.3fr; }
+}
+#smaller { font-size: 26px; } #bigger { font-size: 36px; }
+
+dialog {
+  width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0;
+  padding: 0 max(16px, 4vw) 60px; background: var(--bg); color: var(--fg); font-size: var(--menu-size); line-height: 1.35;
+}
+/* Das Menü wächst mit der gewählten Schriftgröße mit */
+dialog { --menu-size: clamp(24px, calc(var(--size, 48px) * .5), 44px); }
+dialog button, dialog select { font-size: var(--menu-size); overflow-wrap: anywhere; hyphens: auto; }
+#settings-close { position: sticky; top: 0; z-index: 1; width: 100%; background: var(--fg); color: var(--bg); }
+dialog h2 { font-size: 1.4em; margin: 20px 0 0; }
+dialog h3 { font-size: 1.2em; margin: 0 0 12px; }
+dialog section { margin-top: 28px; padding-top: 20px; border-top: 4px solid var(--fg); display: grid; gap: 12px; }
+dialog p { margin: 0; }
+dialog label { font-weight: 700; }
+dialog select { width: 100%; }
+.choices { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.switch { display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: left; }
+.switch::after { content: "Aus"; flex: none; }
+.switch[aria-pressed=true]::after { content: "An"; }
+
+#notice {
+  position: fixed; inset: auto 12px 12px; z-index: 5; background: var(--bg); border: 6px solid var(--fg);
+  border-radius: 18px; padding: 20px; font-size: 28px; line-height: 1.35; max-height: 90vh; overflow: auto;
+}
+#notice p { margin: 0 0 16px; }
+#notice button { width: 100%; }
+
+@media (max-width: 480px) {
+  #main-row button, #speech-row button { padding: 6px 4px; font-size: 20px; }
+  #main-row #bigger { font-size: 32px; } #main-row #smaller { font-size: 24px; }
+  #main-row { gap: 8px; grid-template-columns: 1fr 1fr 1.9fr 1.2fr; }
+}
+@media (min-width: 700px) and (min-height: 560px) {
+  #bar button { min-height: 84px; font-size: 32px; }
+  #main-row #bigger { font-size: 46px; } #main-row #smaller { font-size: 32px; }
+}
+/* Querformat auf dem Handy: alles in eine Zeile */
+@media (max-height: 480px) and (min-width: 600px) {
+  #bar { display: flex; gap: 10px; } #main-row { flex: 1; } #speech-row { margin: 0; }
+  #bar button { min-height: 56px; font-size: 18px; }
+}
