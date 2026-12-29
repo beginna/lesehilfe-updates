@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Lesehilfe: Großschrift und Vorlesen",
   "short_name": "Lesehilfe",
-  "version": "0.5.0",
+  "version": "0.15.0",
   "description": "Zeigt Webseiten als sehr großen, klaren Text ohne Bilder und liest sie auf Deutsch vor.",
   "icons": {
     "48": "icons/48.png",

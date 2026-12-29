@@ -8,9 +8,13 @@
 </head>
 <body>
 <!--BODY-->
+<div id="step-row" hidden>
+  <button type="button" id="paper-prev"></button>
+  <button type="button" id="paper-next"></button>
+</div>
 <main id="text" tabindex="-1"></main>
 
-<button type="button" id="exit-full" aria-label="Vollbild beenden" hidden>
+<button type="button" id="exit-full" aria-label="Lesehilfe beenden" hidden>
   <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
 </button>
 
@@ -20,18 +24,15 @@
 </div>
 
 <div id="bar" role="toolbar" aria-label="Lesehilfe">
-  <div id="speech-row" hidden>
-    <button type="button" id="prev">Satz zurück</button>
-    <button type="button" id="next">Satz weiter</button>
-    <button type="button" id="stop">Stopp</button>
-  </div>
-  <div id="main-row">
-    <button type="button" id="smaller" aria-label="Schrift kleiner">A−</button>
-    <button type="button" id="bigger" aria-label="Schrift größer">A+</button>
-    <button type="button" id="play">Vorlesen</button>
-    <button type="button" id="full">Vollbild</button>
-    <button type="button" id="menu">Mehr</button>
-  </div>
+  <button type="button" id="smaller" aria-label="Schrift kleiner">A−</button>
+  <button type="button" id="bigger" aria-label="Schrift größer">A+</button>
+  <button type="button" id="prev" hidden>Satz zurück</button>
+  <button type="button" id="next" hidden>Satz weiter</button>
+  <button type="button" id="play">Vorlesen</button>
+  <button type="button" id="paper-list" hidden></button>
+  <button type="button" id="full">Vollbild</button>
+  <button type="button" id="stop" hidden>Stopp</button>
+  <button type="button" id="menu">Mehr</button>
 </div>
 
 <dialog id="settings" aria-labelledby="settings-title">
@@ -81,6 +82,11 @@
   </section>
 </dialog>
 <!--/BODY-->
+<script src="lib/Readability.js"></script>
+<script src="autor.js"></script>
+<script src="epaper.js"></script>
+<script src="orf.js"></script>
+<script src="aussprache.js"></script>
 <script src="reader.js"></script>
 </body>
 </html>

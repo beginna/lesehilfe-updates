@@ -30,6 +30,14 @@ body { margin: 0; background: var(--bg); font-family: Atkinson, Verdana, sans-se
 #text dd { margin: 0 0 .5em; }
 #text pre { white-space: pre-wrap; font: inherit; }
 #text a { color: var(--link); text-decoration-thickness: .07em; text-underline-offset: .12em; }
+/* Artikelliste einer Zeitung: jede Zeile ist eine große Fläche zum Antippen */
+#text .paper-item { display: block; padding: .35em 0; border-top: 3px solid var(--link); text-decoration: none; }
+#text .paper-item.last-read { border-left: 12px solid var(--fg); padding-left: .3em; }
+#text .paper-item.paper-main { margin-bottom: .5em; padding: .6em .5em; border: 0; border-radius: 16px; background: var(--fg); color: var(--bg); font-weight: 700; }
+#text .byline { margin-top: 1.2em; padding-top: .6em; border-top: 3px solid var(--fg); }
+#extras, #next-article { width: 100%; margin-top: .6em; padding: 20px; font-size: clamp(28px, .7em, 64px); }
+#text .paper-item.sub { margin-left: 1.2em; font-size: .85em; }
+.is-fullscreen #text :is(h2, h3) { scroll-margin-top: 90px; }
 /* Tabellen untereinander statt nebeneinander */
 #text table, #text tbody, #text thead, #text tr, #text td, #text th, #text caption { display: block; text-align: left; }
 #text tr { border-top: 4px solid var(--fg); padding: .3em 0; }
@@ -50,28 +58,35 @@ button:disabled { opacity: .45; }
 
 /* X zum Beenden des Vollbilds. Am Textanfang weicht der Text dem Knopf aus. */
 #exit-full {
-  position: fixed; z-index: 4; width: 76px; height: 76px; padding: 0; display: grid; place-items: center;
-  top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right));
+  /* Reicht bis in den letzten Pixel der Ecke, damit man es ohne Zielen trifft. */
+  position: fixed; z-index: 4; top: 0; right: 0; margin: 0; display: grid; place-items: center;
+  width: calc(86px + env(safe-area-inset-right)); height: calc(80px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 0;
+  border-width: 0 0 4px 4px; border-radius: 0 0 0 18px;
 }
-.is-fullscreen #text::before { content: ""; float: right; width: 80px; height: 70px; }
+#exit-full:focus-visible { outline-offset: -10px; }
+.loading #text { opacity: .4; }
+/* Sonst läge die Scrollleiste in der Ecke. Mausrad, Tasten und Wischen gehen weiter. */
+.is-fullscreen { scrollbar-width: none; }
+.is-fullscreen #text::before { content: ""; float: right; width: 80px; height: 72px; }
 
 #bar {
   position: fixed; inset: auto 0 0; background: var(--bg); border-top: 4px solid var(--fg);
   padding: 10px max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-bottom));
 }
-#main-row, #speech-row { display: grid; gap: 10px; }
-#main-row { grid-template-columns: 1fr 1fr 2fr 1.3fr; }
-#speech-row { grid-template-columns: 1fr 1fr 1fr; margin-bottom: 10px; }
-/* Auf schmalen Bildschirmen steht Vollbild nur im Menü */
-#full { display: none; }
-@media (min-width: 600px) {
-  #full { display: block; }
-  #main-row { grid-template-columns: 1fr 1fr 2fr 1.6fr 1.2fr; }
-  .no-fullscreen #full { display: none; }
-  .no-fullscreen #main-row { grid-template-columns: 1fr 1fr 2fr 1.3fr; }
-}
-#smaller { font-size: 26px; } #bigger { font-size: 36px; }
-
+/* Eine Reihe mit festen Plätzen: Vorlesen, Kapitel und Mehr bleiben beim Vorlesen am selben Fleck.
+   Nur links (Schriftgröße, Satz zurück und weiter) und beim fünften Platz (Vollbild, Stopp) wechselt der Knopf. */
+.no-fullscreen #full { display: none; }
+#bar { display: grid; gap: 10px; grid-template-columns: 1.1fr 1.1fr 1.5fr 1.2fr 1fr; }
+#bar.has-list { grid-template-columns: 1.1fr 1.1fr 1.5fr 1.1fr 1.2fr 1fr; }
+#bar button { padding: 6px 4px; font-size: 20px; }
+#bar #bigger { font-size: 42px; line-height: 1; } #bar #smaller { font-size: 28px; }
+.no-fullscreen #bar:not(.speaking) #menu { grid-column: span 2; }
+/* Voriges und Nächstes stehen über der Liste und bleiben beim Scrollen oben */
+#step-row { position: sticky; z-index: 3; top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; background: var(--bg); border-bottom: 4px solid var(--fg); }
+#step-row button { font-size: clamp(20px, 3.4vw, 32px); }
+.is-fullscreen #step-row { padding-right: 96px; }
+.is-fullscreen #step-row:not([hidden]) ~ #text::before { content: none; }
 dialog {
   width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0;
   padding: 0 max(16px, 4vw) 60px; background: var(--bg); color: var(--fg); font-size: var(--menu-size); line-height: 1.35;
@@ -98,17 +113,19 @@ dialog select { width: 100%; }
 #notice p { margin: 0 0 16px; }
 #notice button { width: 100%; }
 
-@media (max-width: 480px) {
-  #main-row button, #speech-row button { padding: 6px 4px; font-size: 20px; }
-  #main-row #bigger { font-size: 32px; } #main-row #smaller { font-size: 24px; }
-  #main-row { gap: 8px; grid-template-columns: 1fr 1fr 1.9fr 1.2fr; }
+@media (min-width: 1000px) and (min-height: 481px) { #bar button { font-size: 23px; } }
+@media (min-width: 1200px) and (min-height: 481px) { #bar button { font-size: 26px; } }
+@media (max-width: 420px) { #bar button { font-size: 17px; } }
+@media (min-width: 1400px) and (min-height: 560px) { #bar button { min-height: 84px; font-size: 32px; } }
+/* Hochformat und schmale Bildschirme: zwei Reihen zu je drei Knöpfen */
+@media (max-width: 599px), (max-width: 999px) and (min-height: 800px) {
+  #bar, #bar.has-list { gap: 8px; grid-template-columns: repeat(6, 1fr); }
+  #bar button { grid-column: span 2; }
+  #bar:not(.has-list) :is(#full, #stop, #menu) { grid-column: span 3; }
+  .no-fullscreen #bar.has-list:not(.speaking) :is(#paper-list, #menu),
+  .no-fullscreen #bar:not(.has-list):not(.speaking) #menu { grid-column: span 3; }
+  .no-fullscreen #bar:not(.has-list):not(.speaking) #menu { grid-column: span 6; }
 }
-@media (min-width: 700px) and (min-height: 560px) {
-  #bar button { min-height: 84px; font-size: 32px; }
-  #main-row #bigger { font-size: 46px; } #main-row #smaller { font-size: 32px; }
-}
-/* Querformat auf dem Handy: alles in eine Zeile */
-@media (max-height: 480px) and (min-width: 600px) {
-  #bar { display: flex; gap: 10px; } #main-row { flex: 1; } #speech-row { margin: 0; }
-  #bar button { min-height: 56px; font-size: 18px; }
-}
+@media (min-width: 600px) and (max-width: 999px) and (min-height: 800px) { #bar button { min-height: 84px; font-size: 30px; } }
+/* Querformat auf dem Handy */
+@media (max-height: 480px) { #bar button { min-height: 56px; font-size: 18px; } #bar #bigger { font-size: 34px; } #bar #smaller { font-size: 24px; } #step-row button { min-height: 56px; } }
