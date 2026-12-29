@@ -11,6 +11,16 @@
               "strict_min_version": "140.0"
             }
           }
+        },
+        {
+          "version": "0.15.0",
+          "update_link": "https://beginna.github.io/lesehilfe-updates/lesehilfe-0.15.0.xpi",
+          "update_hash": "sha256:0d846da777f6157e839786d59b265776e9dc1286f647f2e7759278ded1fc0968",
+          "applications": {
+            "gecko": {
+              "strict_min_version": "140.0"
+            }
+          }
         }
       ]
     }
